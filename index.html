@@ -5,14 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>EK TechBoard · Edilkamin</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23ed1b24'/%3E%3Cpath fill='%23fff' d='M16 5c1.2 5 6 7.500 6 13a6 6 0 0 1-12 0c0-2.600 1.300-4 2.600-5.200.2 2.200 1 3.200 2.200 3.600C14.200 12.800 14 9.400 16 5z'/%3E%3C/svg%3E">
-<!-- EK TechBoard — versione interna 1.4.2 (Supabase) -->
+<!-- EK TechBoard — versione interna 1.5.0 (Supabase) -->
 <style>
 :root{
   color-scheme:light;
   --bg:#f4f4f2; --surface:#fcfcfb; --surface-2:#f0efec; --line:#e2e1dc; --line-2:#cfcec7;
   --ink:#0b0b0b; --ink-2:#52514e; --ink-3:#7a7974;
   --accent:#2a78d6; --accent-ink:#fff; --accent-soft:#e6f0fc;
-  --s-open:#eb6834; --s-prog:#eda100; --s-done:#008300;
+  --s-open:#eb6834; --s-prog:#eda100; --s-done:#008300; --s-med:#7a5cd6; --s-med-soft:#efeafb;
   --s-open-soft:#fdeee8; --s-prog-soft:#fdf3d9; --s-done-soft:#e3f3e3;
   --danger:#c62f2f; --shadow:0 8px 30px rgba(0,0,0,.16);
 }
@@ -22,7 +22,7 @@
     --bg:#121211; --surface:#1a1a19; --surface-2:#232321; --line:#2e2e2b; --line-2:#44443f;
     --ink:#f0efec; --ink-2:#c3c2b7; --ink-3:#928f86;
     --accent:#3987e5; --accent-ink:#0b0b0b; --accent-soft:#17283d;
-    --s-open:#d95926; --s-prog:#c98500; --s-done:#0ca30c;
+    --s-open:#d95926; --s-prog:#c98500; --s-done:#0ca30c; --s-med:#9b84ee; --s-med-soft:#231d3a;
     --s-open-soft:#33201a; --s-prog-soft:#302609; --s-done-soft:#12281a;
     --danger:#e66767; --shadow:0 8px 30px rgba(0,0,0,.5);
   }
@@ -81,6 +81,7 @@ td.num{font-variant-numeric:tabular-nums;color:var(--ink-3)}
 .chip{display:inline-flex;align-items:center;gap:6px;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:550;white-space:nowrap}
 .chip.Aperta{background:var(--s-open-soft)} .chip.Aperta .dot{background:var(--s-open)}
 .chip.Incorso{background:var(--s-prog-soft)} .chip.Incorso .dot{background:var(--s-prog)}
+.chip.InattesadiMED{background:var(--s-med-soft)} .chip.InattesadiMED .dot{background:var(--s-med)}
 .chip.Chiusa{background:var(--s-done-soft)} .chip.Chiusa .dot{background:var(--s-done)}
 .tag{display:inline-block;background:var(--surface-2);border:1px solid var(--line);border-radius:6px;padding:0 6px;font-size:11.5px;margin:0 4px 3px 0;color:var(--ink-2)}
 .late{color:var(--danger);font-weight:600}
@@ -183,6 +184,32 @@ footer{padding:28px}
 #login form h2{font-size:22px}
 #login .lg-link{font-size:12.5px;color:var(--accent);text-decoration:none;align-self:flex-start}#login .lg-link:hover{text-decoration:underline}
 @media (max-width:760px){#login .lg-wrap{grid-template-columns:1fr}#login .lg-side{padding:22px}.brand-t{display:none}}
+
+@media (max-width:1320px){.who{display:none!important}header.top{gap:14px;padding:12px 18px}nav.tabs button{padding:7px 12px}.brand-t{font-size:17px}}
+/* report */
+.rep-ctrl{margin-bottom:16px}
+.rp-doc{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:26px 30px}
+.rp-head{display:flex;align-items:center;gap:18px;flex-wrap:wrap;border-bottom:2px solid var(--brand);padding-bottom:14px;margin-bottom:16px}
+.rp-head img{height:40px;background:#fff;border-radius:6px;padding:2px 6px}
+.rp-head h2{margin:0;font-size:20px}.rp-head .sp{flex:1}
+.rp-meta{color:var(--ink-2);font-size:12.5px}
+.rp-sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:14px 0 20px}
+.rp-sum div{border:1px solid var(--line);border-radius:10px;padding:10px 12px}.rp-sum b{display:block;font-size:22px}.rp-sum span{font-size:12px;color:var(--ink-2)}
+.rp-t{border-top:1px solid var(--line);padding:14px 0}
+.rp-t h4{margin:0 0 3px;font-size:14.5px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.rp-t h4 a{cursor:pointer;color:var(--ink)}.rp-t h4 a:hover{color:var(--accent)}
+.rp-sub{color:var(--ink-3);font-size:12.5px;margin-bottom:6px}
+.rp-e{display:grid;grid-template-columns:62px 1fr;gap:2px 10px;padding:5px 0;font-size:13px}
+.rp-e .d{color:var(--ink-3);font-variant-numeric:tabular-nums}
+.rp-e .tx{white-space:pre-wrap;color:var(--ink)}
+.rp-e .tp{font-weight:650}
+.rp-cur{margin-top:6px;font-size:12.5px;color:var(--ink-2);background:var(--surface-2);border-radius:8px;padding:6px 10px}
+.rep-actions{display:flex;gap:8px;margin-bottom:12px}
+@media print{
+  header.top,.filters,footer,#dash,#list,.rep-ctrl,.rep-actions,#drawer,#veil,#set,#toast,#tip,#login,.status-line{display:none!important}
+  body{background:#fff!important;color:#000}main{max-width:none;padding:0}
+  #rep{display:block!important}.rp-doc{border:0;padding:0}.rp-t{break-inside:avoid}.rp-cur{background:#f2f2f2}
+}
 </style>
 </head>
 <body>
@@ -204,11 +231,12 @@ footer{padding:28px}
   <nav class="tabs" role="tablist">
     <button role="tab" id="tab-dash" aria-selected="true">Dashboard</button>
     <button role="tab" id="tab-list" aria-selected="false">Segnalazioni</button>
+    <button role="tab" id="tab-rep" aria-selected="false">Report</button>
   </nav>
   <div class="sp"></div>
   <button class="btn" id="btn-set" title="Gestisci le liste (enti, segnalatori)">Impostazioni</button>
   <span class="who hidden" id="who"></span><button class="btn hidden" id="btn-out" title="Esci">Esci</button>
-  <button class="btn" id="btn-csv" title="Copia tutte le segnalazioni come CSV (incollabile in Excel)">Copia CSV</button>
+  <button class="btn" id="btn-csv" title="Copia tutte le segnalazioni come CSV (incollabile in Excel)">CSV</button>
   <button class="btn primary" id="btn-new">+ Nuova segnalazione</button>
 </header>
 
@@ -247,7 +275,7 @@ footer{padding:28px}
   <section id="list" class="hidden">
     <div class="filters">
       <input type="search" id="q" placeholder="Cerca per titolo, modello, matricola, testo…">
-      <select id="f-stato"><option value="">Tutti gli stati</option><option>Aperta</option><option>In corso</option><option>Chiusa</option></select>
+      <select id="f-stato"><option value="">Tutti gli stati</option><option>Aperta</option><option>In corso</option><option>In attesa di MED</option><option>Chiusa</option></select>
       <select id="f-ente"><option value="">Tutti gli enti</option></select>
       <select id="f-marca"><option value="">Tutti i brand</option></select>
       <select id="f-prio"><option value="">Ogni priorità</option><option>Critica</option><option>Alta</option><option>Media</option><option>Bassa</option></select>
@@ -257,6 +285,23 @@ footer{padding:28px}
       <thead><tr><th>N°</th><th>Stato</th><th>Segnalazione</th><th>Enti incaricati</th><th>Segnalatore</th><th>Apertura</th><th>Giorni</th><th>Priorità</th><th>Allegati</th></tr></thead>
       <tbody id="tbody"></tbody>
     </table></div>
+  </section>
+  <section id="rep" class="hidden">
+    <div class="card rep-ctrl"><h3>Report / minuta</h3><div class="sub">Riepilogo degli aggiornamenti inseriti nelle segnalazioni nel periodo scelto</div>
+      <div class="filters">
+        <label class="note">Dal&nbsp;<input type="date" id="r-da"></label>
+        <label class="note">Al&nbsp;<input type="date" id="r-a"></label>
+        <button class="btn sm" data-range="7">Ultimi 7 giorni</button><button class="btn sm" data-range="30">Ultimi 30 giorni</button>
+        <button class="btn sm" data-range="mese">Mese corrente</button><button class="btn sm" data-range="scorso">Mese scorso</button>
+      </div>
+      <div class="filters">
+        <select id="r-ente"><option value="">Tutti gli enti</option></select>
+        <select id="r-brand"><option value="">Tutti i brand</option></select>
+        <label class="note"><input type="checkbox" id="r-all"> Includi anche le segnalazioni aperte senza aggiornamenti</label>
+        <button class="btn primary" id="r-go">Genera report</button>
+      </div>
+    </div>
+    <div id="rep-out"></div>
   </section>
 </main>
 <footer>EK TechBoard · Edilkamin Fire Technology · versione <span id="ver2"></span></footer>
@@ -406,6 +451,16 @@ footer{padding:28px}
   }
   const dbApi = {
     doc: docRef, collection: collRef,
+    async eventiTutti(){
+      const out = [];
+      for (let from = 0; from < 20000; from += 1000) {
+        const r = await sb.from("docs").select("coll,id,data").like("coll", "segnalazioni/%/eventi").range(from, from + 999);
+        if (r.error) throw r.error;
+        r.data.forEach(x => out.push({ ticket: x.coll.split("/")[1], id: x.id, ...x.data }));
+        if (r.data.length < 1000) break;
+      }
+      return out;
+    },
     async nextNumber(){ const r = await sb.rpc("next_numero"); if (r.error) throw r.error; return Number(r.data); }
   };
   const userApi = {
@@ -447,7 +502,7 @@ footer{padding:28px}
 </script>
 <script>
 "use strict";
-const APP_VERSION = "1.4.2";
+const APP_VERSION = "1.5.0";
 document.getElementById("ver").textContent = "v" + APP_VERSION;
 document.getElementById("ver2").textContent = APP_VERSION;
 
@@ -455,11 +510,11 @@ document.getElementById("ver2").textContent = APP_VERSION;
 const DEF_ENTI = ["Service","Controllo Qualità","R&D","PM","Affidabilità Prodotto","Operation","Uff. Applicazioni","Marketing","Fornitore LINX","Altro"];
 const DEF_SEG = ["Service","Operation","Uff. Applicazioni","Rivenditore / Cliente","Produzione","Commerciale","Altro"];
 let ENTI = DEF_ENTI.slice(), SEGNALATORI = DEF_SEG.slice();
-const STATI = ["Aperta","In corso","Chiusa"];
+const STATI = ["Aperta","In corso","In attesa di MED","Chiusa"];
 const PRIO = ["Bassa","Media","Alta","Critica"];
 const TIPI_EV = ["Nota","Riscontro","Presa in carico","Correzione in linea","Correzione sul campo","Bollettino tecnico"];
 const TIPI_CORR = ["In linea (produzione)","Sul campo","In linea e sul campo","Nessuna correzione necessaria"];
-const SC = {"Aperta":"var(--s-open)","In corso":"var(--s-prog)","Chiusa":"var(--s-done)"};
+const SC = {"Aperta":"var(--s-open)","In corso":"var(--s-prog)","In attesa di MED":"var(--s-med)","Chiusa":"var(--s-done)"};
 const ACCEPT = "image/*,video/*,application/pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv";
 const cls = s => s.replace(/\s/g,"");
 
@@ -565,6 +620,7 @@ function renderDash(){
     kp("Totale", L.length, "segnalazioni nel periodo") +
     kp("Aperte", n("Aperta"), "da prendere in carico", SC["Aperta"]) +
     kp("In corso", n("In corso"), "in lavorazione", SC["In corso"]) +
+    kp("In attesa di MED", n("In attesa di MED"), "manca solo la burocrazia", SC["In attesa di MED"]) +
     kp("Chiuse", n("Chiusa"), L.length ? Math.round(n("Chiusa")/L.length*100)+"% del totale" : "—", SC["Chiusa"]) +
     kp("Tempo medio di gestione", fx(tGest)+'<small>giorni</small>', chiuse.length ? "su "+chiuse.length+" chiuse" : "nessuna chiusa con data") +
     kp("Età media non chiuse", fx(eta)+'<small>giorni</small>', "aperte + in corso") +
@@ -573,7 +629,7 @@ function renderDash(){
   // hero
   const nome = (names[uid] || "").split(" ")[0], ora = new Date().getHours();
   const naA = ALL.filter(x => x.stato === "Aperta").length, naP = ALL.filter(x => x.stato === "In corso").length, nl = ALL.filter(isLate).length;
-  $("#hero").innerHTML = '<div><div class="hh">'+(ora < 13 ? "Buongiorno" : ora < 18 ? "Buon pomeriggio" : "Buonasera")+(nome ? ", "+esc(nome) : "")+'</div><div class="hs"><b>'+naA+'</b> da prendere in carico · <b>'+naP+'</b> in lavorazione'+(nl ? ' · <b class="hl">'+nl+' oltre la data prevista</b>' : '')+'</div></div>';
+  $("#hero").innerHTML = '<div><div class="hh">'+(ora < 13 ? "Buongiorno" : ora < 18 ? "Buon pomeriggio" : "Buonasera")+(nome ? ", "+esc(nome) : "")+'</div><div class="hs"><b>'+naA+'</b> da prendere in carico · <b>'+naP+'</b> in lavorazione · <b>'+ALL.filter(x => x.stato === "In attesa di MED").length+'</b> in attesa di MED'+(nl ? ' · <b class="hl">'+nl+' oltre la data prevista</b>' : '')+'</div></div>';
 
   // stato
   const tot = L.length || 1;
@@ -636,7 +692,8 @@ const tags = a => (a||[]).map(t => '<span class="tag">'+esc(t)+'</span>').join("
 function refreshFilters(){
   const fill = (sel, vals, first) => { const el = $(sel), cur = el.value; el.innerHTML = '<option value="">'+first+'</option>' + vals.map(v=>'<option>'+esc(v)+'</option>').join(""); el.value = vals.includes(cur) ? cur : ""; };
   const marche = [...new Set(ALL.map(s => s.marca).filter(Boolean))].sort();
-  fill("#f-marca", marche, "Tutti i brand"); fill("#f-dmarca", marche, "Tutti");
+  fill("#f-marca", marche, "Tutti i brand"); fill("#f-dmarca", marche, "Tutti"); fill("#r-brand", marche, "Tutti i brand");
+  fill("#r-ente", [...new Set([...ENTI, ...ALL.flatMap(x => x.enti || [])])], "Tutti gli enti");
   fill("#f-ente", [...new Set([...ENTI, ...ALL.flatMap(x => x.enti || [])])], "Tutti gli enti");
 }
 function renderList(){
@@ -658,11 +715,10 @@ function render(){ renderDash(); renderList(); }
 
 /* ---------- tab ---------- */
 function showTab(t){
-  $("#dash").classList.toggle("hidden", t !== "dash"); $("#list").classList.toggle("hidden", t !== "list");
-  $("#tab-dash").setAttribute("aria-selected", t === "dash"); $("#tab-list").setAttribute("aria-selected", t === "list");
-  try { history.replaceState(null,"","#"+(t==="list"?"segnalazioni":"dashboard")); } catch(e){}
+  ["dash","list","rep"].forEach(id => { $("#"+id).classList.toggle("hidden", t !== id); $("#tab-"+id).setAttribute("aria-selected", t === id); });
+  try { history.replaceState(null,"","#"+(t==="list"?"segnalazioni":t==="rep"?"report":"dashboard")); } catch(e){}
 }
-$("#tab-dash").onclick = () => showTab("dash"); $("#tab-list").onclick = () => showTab("list");
+$("#tab-dash").onclick = () => showTab("dash"); $("#tab-list").onclick = () => showTab("list"); $("#tab-rep").onclick = () => showTab("rep");
 ["#f-period","#f-dmarca"].forEach(s => $(s).onchange = renderDash);
 ["#q","#f-stato","#f-ente","#f-marca","#f-prio"].forEach(s => { $(s).oninput = renderList; $(s).onchange = renderList; });
 document.addEventListener("click", e => { if (e.target.id === "hero-new") { openDrawer(null); return; } const r = e.target.closest("[data-open]"); if (r) openDrawer(r.dataset.open); });
@@ -745,6 +801,8 @@ function renderDrawer(){
     '<div class="sec"><h4>Workflow</h4><div class="note" style="margin-bottom:8px">Creata da '+esc(who(s.creatoDa))+' il '+fdate((s.creatoIl||"").slice(0,10))+(s.dataChiusura?' · chiusa il '+fdate(s.dataChiusura):'')+'</div>' +
     '<div class="actions" style="margin-top:0">' +
       (s.stato==="Aperta" ? '<button class="btn" id="w-take">Prendi in carico → In corso</button>' : '') +
+      (s.stato==="In corso" ? '<button class="btn" id="w-med">Metti in attesa di MED</button>' : '') +
+      (s.stato==="In attesa di MED" ? '<button class="btn" id="w-back">Riporta in corso</button>' : '') +
       (s.stato!=="Chiusa" ? '<button class="btn" id="w-close">Chiudi segnalazione…</button>' : '<button class="btn" id="w-reopen">Riapri</button>') +
     '</div><div id="closebox" class="hidden" style="margin-top:12px"><div class="f">' +
       '<label>Data chiusura<input type="date" id="cl-date" value="'+todayStr()+'"></label>' +
@@ -786,6 +844,8 @@ function wireDrawer(isNew, s){
   if (q("#d-del")) q("#d-del").onclick = async () => { if (confirm("Eliminare definitivamente la segnalazione n° "+s.n+"?")) { try { await db.doc("segnalazioni/"+s.id).delete(); drawer.dirty=false; closeDrawer(true); toast("Segnalazione eliminata"); } catch(e){ toast("Non hai i permessi per eliminare"); } } };
   if (isNew) return;
   if (q("#w-take")) q("#w-take").onclick = () => changeStato(s, "In corso", "Presa in carico", "");
+  if (q("#w-med")) q("#w-med").onclick = () => changeStato(s, "In attesa di MED", "In attesa di MED", "Segnalazione in attesa di MED (resta solo la parte burocratica)");
+  if (q("#w-back")) q("#w-back").onclick = () => changeStato(s, "In corso", "Ripresa lavorazione", "");
   if (q("#w-reopen")) q("#w-reopen").onclick = () => changeStato(s, "In corso", "Riaperta", "", {dataChiusura:null});
   if (q("#w-close")) q("#w-close").onclick = () => $("#closebox").classList.remove("hidden");
   if (q("#cl-no")) q("#cl-no").onclick = () => { $("#closebox").classList.add("hidden"); drawer.draft = false; };
@@ -864,10 +924,27 @@ async function createTicket(){
     drawer.dirty = false; closeDrawer(true); toast("Segnalazione n° "+n+" creata"); showTab("list");
   } catch(e) { $("#d-save").disabled = false; setMsg("#d-msg","Salvataggio non riuscito: " + (e && e.code === "invalid_argument" ? "non hai i permessi di scrittura" : "riprova"), true); }
 }
+const CAMPI = { titolo:"Titolo", marca:"Brand", modello:"Modello", nc:"Non conformità", segnalatore:"Ente segnalatore", priorita:"Priorità", dataApertura:"Data apertura", dataTarget:"Data prevista", matricole:"Matricole", datiProduzione:"Date/lotti di produzione", bollettino:"Bollettino tecnico", azione:"Azione correttiva", avanzamento:"Stato di avanzamento" };
+const CAMPI_LUNGHI = ["nc","azione","avanzamento","matricole"];
+function diffDati(s, f){
+  const out = [];
+  for (const k in CAMPI) {
+    const a = String(s[k] || ""), b = String(f[k] || "");
+    if (a === b) continue;
+    out.push(CAMPI_LUNGHI.includes(k) ? CAMPI[k] + (b ? ": " + b : " cancellato") : CAMPI[k] + ": " + (a || "—") + " → " + (b || "—"));
+  }
+  if ((s.enti||[]).slice().sort().join("|") !== f.enti.slice().sort().join("|")) out.push("Enti incaricati: " + (f.enti.join(", ") || "—"));
+  return out;
+}
 async function saveTicket(s){
   const f = readForm(); if (!f.titolo) { setMsg("#d-msg","Il titolo è obbligatorio", true); return; }
   $("#d-save").disabled = true;
-  try { await db.doc("segnalazioni/"+s.id).update({ ...f, dataTarget: f.dataTarget || null, aggiornatoIl: new Date().toISOString() }); drawer.dirty = false; toast("Modifiche salvate"); renderDrawer(); }
+  const ch = diffDati(s, f);
+  try {
+    const now = new Date().toISOString();
+    await db.doc("segnalazioni/"+s.id).update({ ...f, dataTarget: f.dataTarget || null, aggiornatoIl: now });
+    if (ch.length) await db.collection("segnalazioni/"+s.id+"/eventi").add({ tipo:"Aggiornamento dati", testo: ch.join("\n"), allegati:[], by: uid, at: now });
+    drawer.dirty = false; toast("Modifiche salvate"); renderDrawer(); }
   catch(e) { $("#d-save").disabled = false; setMsg("#d-msg","Salvataggio non riuscito", true); }
 }
 async function changeStato(s, nuovo, tipo, testo, extra){
@@ -887,6 +964,99 @@ function renderTimeline(){
     '<div class="ev'+(e.statoA?' stato':'')+'"><div class="m"><span class="tp">'+esc(e.tipo)+'</span><b>'+esc(who(e.by))+'</b>'+(e.ente?' · '+esc(e.ente):'')+' · '+esc(new Date(e.at).toLocaleString("it-IT",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"}))+'</div>' +
     (e.testo?'<div class="tx">'+esc(e.testo)+'</div>':'') + ((e.allegati||[]).length ? '<div class="atts">'+e.allegati.map(a=>attHtml(a,false)).join("")+'</div>' : '') + '</div>'
   ).join("") : '<div class="empty">Nessun riscontro registrato.</div>';
+}
+
+/* ---------- report / minuta ---------- */
+const pad2 = n => String(n).padStart(2, "0");
+const isoDay = d => d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate());
+const ldate = iso => isoDay(new Date(iso));
+function setRange(kind){
+  const t = new Date(); let d0 = new Date(t), d1 = new Date(t);
+  if (kind === "7") d0.setDate(t.getDate() - 6);
+  else if (kind === "30") d0.setDate(t.getDate() - 29);
+  else if (kind === "mese") d0 = new Date(t.getFullYear(), t.getMonth(), 1);
+  else if (kind === "scorso") { d0 = new Date(t.getFullYear(), t.getMonth() - 1, 1); d1 = new Date(t.getFullYear(), t.getMonth(), 0); }
+  $("#r-da").value = isoDay(d0); $("#r-a").value = isoDay(d1);
+}
+setRange("7");
+document.querySelectorAll("[data-range]").forEach(b => b.onclick = () => { setRange(b.dataset.range); generaReport(); });
+$("#r-go").onclick = generaReport;
+let REP = null;
+async function loadEventi(){
+  if (db.eventiTutti) return db.eventiTutti();
+  const out = [];
+  for (const s of ALL) { const sn = await db.collection("segnalazioni/"+s.id+"/eventi").get(); sn.docs.forEach(d => out.push({ ticket: s.id, id: d.id, ...d.data() })); }
+  return out;
+}
+async function generaReport(){
+  const da = $("#r-da").value, a = $("#r-a").value;
+  if (!da || !a || da > a) { toast("Controlla le date: “Dal” deve essere prima di “Al”"); return; }
+  const ente = $("#r-ente").value, brand = $("#r-brand").value, tutte = $("#r-all").checked;
+  $("#rep-out").innerHTML = '<div class="empty">Elaborazione…</div>';
+  let ev; try { ev = await loadEventi(); } catch(e) { $("#rep-out").innerHTML = '<div class="err">Impossibile leggere lo storico: ' + esc(e && e.message || "errore") + '</div>'; return; }
+  const inR = d => !!d && d >= da && d <= a;
+  const perT = new Map();
+  ev.forEach(e => { if (e.at && inR(ldate(e.at))) { if (!perT.has(e.ticket)) perT.set(e.ticket, []); perT.get(e.ticket).push(e); } });
+  await resolveNames([...perT.values()].flat().map(e => e.by));
+  const rows = [];
+  ALL.filter(s => (!ente || (s.enti||[]).includes(ente)) && (!brand || s.marca === brand)).sort((x, y) => (x.n||0) - (y.n||0)).forEach(s => {
+    const evs = (perT.get(s.id) || []).filter(e => e.tipo !== "Apertura").sort((x, y) => x.at < y.at ? -1 : 1);
+    const opened = inR(s.dataApertura);
+    const closed = evs.some(e => e.statoA === "Chiusa") || (s.stato === "Chiusa" && inR(s.dataChiusura));
+    const med = evs.some(e => e.statoA === "In attesa di MED");
+    if (evs.length || opened || closed) rows.push({ s, evs, opened, closed, med });
+    else if (tutte && s.stato !== "Chiusa") rows.push({ s, evs: [], opened: false, closed: false, med: false, quiet: true });
+  });
+  const att = rows.filter(r => !r.quiet), snap = {};
+  const base = ALL.filter(s => (!ente || (s.enti||[]).includes(ente)) && (!brand || s.marca === brand));
+  STATI.forEach(st => snap[st] = base.filter(s => s.stato === st).length);
+  REP = { da, a, ente, brand, rows, snap, stats: {
+    toccate: att.length, nuove: att.filter(r => r.opened).length, chiuse: att.filter(r => r.closed).length, med: att.filter(r => r.med).length,
+    agg: att.reduce((n, r) => n + r.evs.length, 0) } };
+  renderReport();
+}
+const evTesto = e => (e.testo || "") + ((e.allegati||[]).length ? ((e.testo ? "\n" : "") + "📎 " + e.allegati.length + (e.allegati.length === 1 ? " allegato" : " allegati")) : "");
+function renderReport(){
+  const R = REP, S = R.stats;
+  const filtri = [R.ente && "Ente: " + R.ente, R.brand && "Brand: " + R.brand].filter(Boolean).join(" · ");
+  let h = '<div class="rep-actions"><button class="btn" id="r-copy">Copia testo</button><button class="btn" id="r-print">Stampa / salva PDF</button></div>' +
+    '<div class="rp-doc"><div class="rp-head"><img src="logo.png" alt="Edilkamin"><div><h2>Minuta segnalazioni</h2><div class="rp-meta">Dal <b>'+fdate(R.da)+'</b> al <b>'+fdate(R.a)+'</b>'+(filtri ? " · " + esc(filtri) : "")+'</div></div><div class="sp"></div><div class="rp-meta">EK TechBoard · generata il '+fdate(todayStr())+'</div></div>' +
+    '<div class="rp-sum"><div><b>'+S.toccate+'</b><span>segnalazioni con aggiornamenti</span></div><div><b>'+S.agg+'</b><span>aggiornamenti registrati</span></div><div><b>'+S.nuove+'</b><span>nuove segnalazioni</span></div><div><b>'+S.med+'</b><span>passate in attesa di MED</span></div><div><b>'+S.chiuse+'</b><span>chiuse nel periodo</span></div></div>' +
+    '<div class="rp-meta" style="margin-bottom:6px">Situazione attuale: ' + STATI.map(st => esc(st) + " <b>" + R.snap[st] + "</b>").join(" · ") + '</div>';
+  if (!R.rows.length) h += '<div class="empty">Nessun aggiornamento nel periodo selezionato.</div>';
+  R.rows.forEach(r => {
+    const s = r.s;
+    h += '<div class="rp-t"><h4><a data-open="'+esc(s.id)+'">n° '+esc(s.n)+' — '+esc(s.titolo)+'</a>'+chip(s.stato)+'</h4>' +
+      '<div class="rp-sub">'+esc([s.marca, s.modello].filter(Boolean).join(" · "))+((s.enti||[]).length ? ' · Enti: '+esc(s.enti.join(", ")) : '')+'</div>' +
+      (r.opened ? '<div class="rp-e"><span class="d">'+fdate(s.dataApertura).slice(0,5)+'</span><div><span class="tp">Nuova segnalazione</span> aperta da '+esc(s.segnalatore||"—")+'</div></div>' : '') +
+      r.evs.map(e => '<div class="rp-e"><span class="d">'+fdate(ldate(e.at)).slice(0,5)+'</span><div><span class="tp">'+esc(e.tipo)+'</span> · '+esc(who(e.by))+(e.ente ? ' · '+esc(e.ente) : '')+(evTesto(e) ? '<div class="tx">'+esc(evTesto(e))+'</div>' : '')+'</div></div>').join("") +
+      (r.closed && !r.evs.some(e => e.statoA === "Chiusa") ? '<div class="rp-e"><span class="d">'+fdate(s.dataChiusura).slice(0,5)+'</span><div><span class="tp">Chiusa</span></div></div>' : '') +
+      (s.avanzamento ? '<div class="rp-cur"><b>Stato di avanzamento attuale:</b> '+esc(s.avanzamento)+'</div>' : '') + '</div>';
+  });
+  $("#rep-out").innerHTML = h + '</div>';
+  $("#r-copy").onclick = async () => { try { await navigator.clipboard.writeText(reportText()); toast("Minuta copiata: incollala in un'email o in Word"); } catch(e) { toast("Copia non consentita dal browser"); } };
+  $("#r-print").onclick = () => window.print();
+}
+function reportText(){
+  const R = REP, S = R.stats, L = [];
+  L.push("MINUTA SEGNALAZIONI — EK TechBoard");
+  L.push("Periodo: dal " + fdate(R.da) + " al " + fdate(R.a) + (R.ente ? " · Ente: " + R.ente : "") + (R.brand ? " · Brand: " + R.brand : ""));
+  L.push("Generata il " + fdate(todayStr())); L.push("");
+  L.push("RIEPILOGO");
+  L.push("- Segnalazioni con aggiornamenti: " + S.toccate + " (" + S.agg + " aggiornamenti)");
+  L.push("- Nuove segnalazioni: " + S.nuove + " · Passate in attesa di MED: " + S.med + " · Chiuse nel periodo: " + S.chiuse);
+  L.push("- Situazione attuale: " + STATI.map(st => st + " " + R.snap[st]).join(" · "));
+  if (!R.rows.length) { L.push(""); L.push("Nessun aggiornamento nel periodo selezionato."); }
+  R.rows.forEach(r => {
+    const s = r.s; L.push("");
+    L.push("n° " + s.n + " — " + s.titolo + " [" + s.stato + "]");
+    L.push([s.marca, s.modello].filter(Boolean).join(" · ") + ((s.enti||[]).length ? " · Enti: " + s.enti.join(", ") : ""));
+    if (r.opened) L.push("  • " + fdate(s.dataApertura).slice(0,5) + " Nuova segnalazione, aperta da " + (s.segnalatore || "—"));
+    r.evs.forEach(e => L.push("  • " + fdate(ldate(e.at)).slice(0,5) + " " + e.tipo + " (" + who(e.by) + (e.ente ? ", " + e.ente : "") + ")" + (evTesto(e) ? ": " + evTesto(e).replace(/\n/g, "\n      ") : "")));
+    if (r.closed && !r.evs.some(e => e.statoA === "Chiusa")) L.push("  • " + fdate(s.dataChiusura).slice(0,5) + " Chiusa");
+    if (s.avanzamento) L.push("  Stato di avanzamento attuale: " + s.avanzamento);
+  });
+  return L.join("\n");
 }
 
 /* ---------- impostazioni: liste enti ---------- */
@@ -939,6 +1109,7 @@ $("#set").addEventListener("change", async e => {
 
 /* ---------- avvio ---------- */
 if (location.hash === "#segnalazioni") showTab("list");
+if (location.hash === "#report") showTab("rep");
 init();
 </script>
 </body>
