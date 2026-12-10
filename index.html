@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>EK TechBoard · Edilkamin</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23ed1b24'/%3E%3Cpath fill='%23fff' d='M16 5c1.2 5 6 7.500 6 13a6 6 0 0 1-12 0c0-2.600 1.300-4 2.600-5.200.2 2.200 1 3.200 2.200 3.600C14.200 12.800 14 9.400 16 5z'/%3E%3C/svg%3E">
-<!-- EK TechBoard — versione interna 1.7.0 (Supabase) -->
+<!-- EK TechBoard — versione interna 1.8.0 (Supabase) -->
 <style>
 :root{
   color-scheme:light;
@@ -218,6 +218,13 @@ footer{padding:28px}
   .rp-t{border-left:4px solid var(--stc,#999);padding-left:8px}
 }
 .rp-t{border-left:4px solid var(--stc,transparent);padding-left:8px}
+tr.upd td:first-child{box-shadow:inset 4px 0 0 var(--accent)}tr.upd{background:var(--accent-soft)}
+.nb{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;border-radius:99px;padding:1px 8px;color:#fff;background:var(--accent);white-space:nowrap}
+.nb.Chiusa{background:var(--s-done)}.nb.Nuova{background:var(--s-prog);color:#1c1c1f}
+.lastact{font-size:12px;color:var(--ink-2);white-space:nowrap}.lastact .nb{margin-bottom:2px}
+.tag.ass{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+.newbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--accent-soft);border:1px solid var(--accent);color:var(--ink);border-radius:10px;padding:8px 14px;margin-bottom:12px;font-size:13px}
+.newbar b{color:var(--accent)}.tabcnt{display:inline-block;margin-left:6px;background:var(--accent);color:#fff;border-radius:99px;font-size:11px;padding:0 7px;font-weight:700}
 </style>
 </head>
 <body>
@@ -289,8 +296,9 @@ footer{padding:28px}
       <select id="f-prio"><option value="">Ogni priorità</option><option>Critica</option><option>Alta</option><option>Media</option><option>Bassa</option></select>
       <span class="note" id="count"></span>
     </div>
+    <div id="newbar"></div>
     <div class="tablewrap"><table>
-      <thead><tr><th>N°</th><th>Stato</th><th>Segnalazione</th><th>Enti incaricati</th><th>Segnalatore</th><th>Apertura</th><th>Giorni</th><th>Priorità</th><th>Allegati</th></tr></thead>
+      <thead><tr><th>N°</th><th>Stato</th><th>Segnalazione</th><th>Assegnata a / enti</th><th>Segnalatore</th><th>Ultima attività</th><th>Apertura</th><th>Giorni</th><th>Priorità</th><th>Allegati</th></tr></thead>
       <tbody id="tbody"></tbody>
     </table></div>
   </section>
@@ -513,7 +521,7 @@ footer{padding:28px}
 </script>
 <script>
 "use strict";
-const APP_VERSION = "1.7.0";
+const APP_VERSION = "1.8.0";
 document.getElementById("ver").textContent = "v" + APP_VERSION;
 document.getElementById("ver2").textContent = APP_VERSION;
 
@@ -707,20 +715,43 @@ function refreshFilters(){
   fill("#r-ente", [...new Set([...ENTI, ...ALL.flatMap(x => x.enti || [])])], "Tutti gli enti");
   fill("#f-ente", [...new Set([...ENTI, ...ALL.flatMap(x => x.enti || [])])], "Tutti gli enti");
 }
+/* ---------- ultima attività e novità ---------- */
+const lastAct = s => s.aggiornatoIl || (s.dataChiusura ? s.dataChiusura + "T12:00:00" : "") || ((s.dataApertura || "") + "T00:00:00");
+const touch = tipo => ({ aggiornatoIl: new Date().toISOString(), aggDa: uid, aggTipo: tipo });
+const SEEN_KEY = () => "ek-seen-" + uid;
+let SEEN = null;
+function loadSeen(){
+  if (SEEN) return SEEN;
+  try { SEEN = JSON.parse(localStorage.getItem(SEEN_KEY()) || "null"); } catch(e){ SEEN = null; }
+  if (!SEEN && ALL.length) { SEEN = {}; ALL.forEach(s => SEEN[s.id] = lastAct(s)); saveSeen(); }   // primo accesso: nulla è "nuovo"
+  return SEEN || {};
+}
+function saveSeen(){ try { localStorage.setItem(SEEN_KEY(), JSON.stringify(SEEN)); } catch(e){} }
+const isUnseen = s => { const sn = loadSeen(); return !!SEEN && s.aggDa !== uid && lastAct(s) > (sn[s.id] || ""); };
+function markSeen(id){ const s = getDoc(id); if (!s || !SEEN) return; if (SEEN[id] !== lastAct(s)) { SEEN[id] = lastAct(s); saveSeen(); } }
+function markAllSeen(){ SEEN = SEEN || {}; ALL.forEach(s => SEEN[s.id] = lastAct(s)); saveSeen(); renderList(); }
+const fdt = iso => { const d = new Date(iso); return isNaN(d) ? "" : fdate(isoDay(d)).slice(0,5) + " " + d.toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"}); };
+const NB_LABEL = { Nuova:"Nuova", Chiusa:"Chiusa" };
 function renderList(){
   const q = $("#q").value.trim().toLowerCase(), st = $("#f-stato").value, en = $("#f-ente").value, ma = $("#f-marca").value, pr = $("#f-prio").value;
   const L = ALL.filter(s =>
     (!st || s.stato === st) && (!en || (s.enti||[]).includes(en)) && (!ma || s.marca === ma) && (!pr || s.priorita === pr) &&
     (!q || [s.n,s.titolo,s.marca,s.modello,s.nc,s.azione,s.avanzamento,s.matricole,s.bollettino,s.datiProduzione].join(" ").toLowerCase().includes(q))
-  ).sort((a,b) => (b.n||0) - (a.n||0));
+  ).sort((a,b) => lastAct(b) < lastAct(a) ? -1 : lastAct(b) > lastAct(a) ? 1 : (b.n||0) - (a.n||0));
   $("#count").textContent = L.length + " di " + ALL.length;
+  const nUn = ALL.filter(isUnseen).length;
+  $("#newbar").innerHTML = nUn ? '<div class="newbar"><span><b>'+nUn+'</b> '+(nUn === 1 ? "segnalazione nuova o aggiornata" : "segnalazioni nuove o aggiornate")+' dal tuo ultimo controllo (evidenziate in tabella)</span><button class="btn sm" id="seen-all">Segna tutte come viste</button></div>' : '';
+  if ($("#seen-all")) $("#seen-all").onclick = markAllSeen;
+  const tc = $("#tab-list"); if (tc) tc.innerHTML = 'Segnalazioni' + (nUn ? '<span class="tabcnt">'+nUn+'</span>' : '');
   $("#tbody").innerHTML = L.length ? L.map(s => {
     const gg = s.stato === "Chiusa" && s.dataChiusura ? days(s.dataApertura, s.dataChiusura) : days(s.dataApertura, todayStr());
     const na = (s.allegati||[]).length;
-    return '<tr class="click" data-open="'+esc(s.id)+'"><td class="num">'+esc(s.n)+'</td><td>'+chip(s.stato)+'</td>' +
+    const un = isUnseen(s), at = s.aggTipo === "Chiusa" || s.stato === "Chiusa" ? "Chiusa" : s.aggTipo === "Nuova" ? "Nuova" : "Aggiornata";
+    return '<tr class="click'+(un?' upd':'')+'" data-open="'+esc(s.id)+'"><td class="num">'+esc(s.n)+'</td><td>'+chip(s.stato)+'</td>' +
       '<td><span class="t-title">'+esc(s.titolo)+'</span><div class="t-sub">'+esc([s.marca,s.modello].filter(Boolean).join(" · "))+'</div></td>' +
-      '<td>'+tags(s.enti)+'</td><td>'+esc(s.segnalatore)+'</td><td>'+fdate(s.dataApertura)+'</td><td class="num '+(isLate(s)?'late':'')+'">'+gg+(s.stato==="Chiusa"?" (gestione)":"")+'</td><td>'+esc(s.priorita||"")+'</td><td class="num">'+(na?na:"")+'</td></tr>';
-  }).join("") : '<tr><td colspan="9" class="empty">Nessuna segnalazione corrisponde ai filtri.</td></tr>';
+      '<td>'+(s.assegnataA ? '<span class="tag ass">'+esc(s.assegnataA)+'</span>' : '')+tags((s.enti||[]).filter(e => e !== s.assegnataA))+'</td><td>'+esc(s.segnalatore)+'</td>' +
+      '<td class="lastact">'+(un ? '<span class="nb '+at+'">'+(at === "Aggiornata" ? "Aggiornata" : at)+'</span><br>' : '')+esc(fdt(lastAct(s)))+'</td><td>'+fdate(s.dataApertura)+'</td><td class="num '+(isLate(s)?'late':'')+'">'+gg+(s.stato==="Chiusa"?" (gestione)":"")+'</td><td>'+esc(s.priorita||"")+'</td><td class="num">'+(na?na:"")+'</td></tr>';
+  }).join("") : '<tr><td colspan="10" class="empty">Nessuna segnalazione corrisponde ai filtri.</td></tr>';
 }
 function render(){ renderDash(); renderList(); }
 
@@ -750,6 +781,7 @@ function getDoc(id){ return ALL.find(s => s.id === id); }
 function openDrawer(id){
   if (drawer) closeDrawer(true);
   drawer = { id, dirty:false, pending:[], events:[], unsub:null };
+  if (id) { markSeen(id); renderList(); }
   $("#veil").classList.remove("hidden"); $("#drawer").classList.remove("hidden");
   if (id && db) {
     drawer.unsub = db.collection("segnalazioni/"+id+"/eventi").orderBy("at","desc").onSnapshot(async snap => {
@@ -763,6 +795,7 @@ function openDrawer(id){
 function closeDrawer(silent){
   if (drawer && drawer.dirty && !silent && !confirm("Ci sono modifiche non salvate. Chiudere comunque?")) return;
   if (drawer && drawer.unsub) drawer.unsub();
+  if (drawer && drawer.id) markSeen(drawer.id);
   drawer = null; $("#veil").classList.add("hidden"); $("#drawer").classList.add("hidden"); $("#drawer").innerHTML = "";
 }
 function refreshDrawerDoc(){
@@ -797,7 +830,8 @@ function renderDrawer(){
     '<label class="full">Non conformità riscontrata<textarea name="nc">'+esc(s.nc)+'</textarea></label>' +
     '<label>Ente segnalatore<select name="segnalatore">'+opt([...new Set([...SEGNALATORI, ...(s.segnalatore ? [s.segnalatore] : [])])], s.segnalatore)+'</select></label>' +
     '<label>Priorità<select name="priorita">'+opt(PRIO, s.priorita)+'</select></label>' +
-    '<label class="full">Enti incaricati<div class="chips" id="enti">'+[...new Set([...ENTI, ...(s.enti||[])])].map(e=>'<label><input type="checkbox" value="'+esc(e)+'"'+((s.enti||[]).includes(e)?' checked':'')+'>'+esc(e)+'</label>').join("")+'</div></label>' +
+    '<label>Assegnata a (ente responsabile)<select name="assegnataA">'+opt([...new Set([...ENTI, ...(s.assegnataA ? [s.assegnataA] : [])])], s.assegnataA || "", true)+'</select></label>' +
+    '<label class="full">Altri enti coinvolti<div class="chips" id="enti">'+[...new Set([...ENTI, ...(s.enti||[])])].map(e=>'<label><input type="checkbox" value="'+esc(e)+'"'+((s.enti||[]).includes(e)?' checked':'')+'>'+esc(e)+'</label>').join("")+'</div></label>' +
     '<label>Data apertura<input type="date" name="dataApertura" value="'+esc(s.dataApertura)+'"></label>' +
     '<label>Data prevista di risoluzione<input type="date" name="dataTarget" value="'+esc(s.dataTarget||"")+'"></label>' +
     '<label class="full">Matricole interessate (una per riga o separate da virgola)<textarea name="matricole">'+esc(s.matricole)+'</textarea></label>' +
@@ -829,7 +863,7 @@ function renderDrawer(){
     '</div>' +
     '<div class="sec"><h4>Riscontri e storico</h4>' +
       '<div class="f"><label>Tipo<select id="e-tipo">'+opt(TIPI_EV,"Riscontro")+'</select></label><label>Per conto di (ente)<select id="e-ente">'+opt(ENTI, "", true)+'</select></label>' +
-      '<label class="full">Testo<textarea id="e-txt" placeholder="Riscontro, esito del test, azione svolta, indicazioni…"></textarea></label></div>' +
+      '<label class="full">Assegna la segnalazione a (opzionale)<select id="e-ass">'+opt(ENTI, "", true).replace('<option value=""></option>','<option value="">— nessun cambio —</option>')+'</select></label><label class="full">Testo<textarea id="e-txt" placeholder="Riscontro, esito del test, azione svolta, indicazioni…"></textarea></label></div>' +
       (assets ? '<div class="actions"><input type="file" id="e-files" multiple accept="'+ACCEPT+'"></div>' : '') +
       '<div class="actions"><button class="btn primary" id="e-add">Aggiungi allo storico</button><span class="note" id="e-msg"></span></div>' +
       '<div class="tl" id="tl" style="margin-top:16px"></div></div>') +
@@ -842,6 +876,7 @@ function readForm(){
   const o = {};
   document.querySelectorAll("#form [name]").forEach(el => o[el.name] = el.value.trim());
   o.enti = [...document.querySelectorAll("#enti input:checked")].map(i => i.value);
+  if (o.assegnataA && !o.enti.includes(o.assegnataA)) o.enti.unshift(o.assegnataA);
   return o;
 }
 function setMsg(id, t, bad){ const el = $(id); if (el) { el.textContent = t; el.className = bad ? "err" : "note"; } }
@@ -850,7 +885,7 @@ function wireDrawer(isNew, s){
   $("#d-close").onclick = () => closeDrawer();
   $("#form").addEventListener("input", () => drawer.dirty = true);
   $("#enti").addEventListener("change", () => drawer.dirty = true);
-  ["#e-txt","#cl-note","#cl-date","#cl-tipo","#e-files","#a-files","#e-tipo","#e-ente","#d-files"].forEach(sel => { const el = $(sel); if (el) { el.addEventListener("input", () => drawer.draft = true); el.addEventListener("change", () => drawer.draft = true); } });
+  ["#e-ass","#e-txt","#cl-note","#cl-date","#cl-tipo","#e-files","#a-files","#e-tipo","#e-ente","#d-files"].forEach(sel => { const el = $(sel); if (el) { el.addEventListener("input", () => drawer.draft = true); el.addEventListener("change", () => drawer.draft = true); } });
   $("#d-save").onclick = () => isNew ? createTicket() : saveTicket(s);
   const q = id => $(id);
   if (q("#d-del")) q("#d-del").onclick = async () => { if (confirm("Eliminare definitivamente la segnalazione n° "+s.n+"?")) { try { await db.doc("segnalazioni/"+s.id).delete(); drawer.dirty=false; closeDrawer(true); toast("Segnalazione eliminata"); } catch(e){ toast("Non hai i permessi per eliminare"); } } };
@@ -868,25 +903,26 @@ function wireDrawer(isNew, s){
   };
   document.querySelectorAll("[data-rm]").forEach(b => b.onclick = async () => {
     if (!confirm("Rimuovere questo allegato dalla segnalazione?")) return;
-    try { await db.doc("segnalazioni/"+s.id).update({ allegati: (s.allegati||[]).filter(a => a.id !== b.dataset.rm), aggiornatoIl: new Date().toISOString() }); } catch(e){ toast("Rimozione non riuscita"); }
+    try { await db.doc("segnalazioni/"+s.id).update({ allegati: (s.allegati||[]).filter(a => a.id !== b.dataset.rm), ...touch("Allegati") }); } catch(e){ toast("Rimozione non riuscita"); }
   });
   if (q("#a-up")) q("#a-up").onclick = async () => {
     const files = [...$("#a-files").files]; if (!files.length) { setMsg("#a-msg","Scegli uno o più file", true); return; }
     drawer.busy = true;
     const up = await uploadFiles(files, m => setMsg("#a-msg", m));
     drawer.busy = false; drawer.draft = false;
-    if (up.length) { try { await db.doc("segnalazioni/"+s.id).update({ allegati: [...(getDoc(s.id).allegati||[]), ...up], aggiornatoIl: new Date().toISOString() }); toast(up.length+" file caricati"); } catch(e){ toast("Salvataggio allegati non riuscito"); } }
+    if (up.length) { try { await db.doc("segnalazioni/"+s.id).update({ allegati: [...(getDoc(s.id).allegati||[]), ...up], ...touch("Allegati") }); toast(up.length+" file caricati"); } catch(e){ toast("Salvataggio allegati non riuscito"); } }
     if (drawer) refreshDrawerDoc();
   };
   q("#e-add").onclick = async () => {
     const txt = $("#e-txt").value.trim(), files = q("#e-files") ? [...$("#e-files").files] : [];
-    if (!txt && !files.length) { setMsg("#e-msg","Scrivi un testo o allega un file", true); return; }
+    if (!txt && !files.length && !$("#e-ass").value) { setMsg("#e-msg","Scrivi un testo, allega un file o scegli un ente a cui assegnare", true); return; }
     drawer.busy = true; $("#e-add").disabled = true;
     const up = files.length ? await uploadFiles(files, m => setMsg("#e-msg", m)) : [];
     try {
-      await db.collection("segnalazioni/"+s.id+"/eventi").add({ tipo: $("#e-tipo").value, ente: $("#e-ente").value, testo: txt, allegati: up, by: uid, at: new Date().toISOString() });
-      await db.doc("segnalazioni/"+s.id).update({ aggiornatoIl: new Date().toISOString() });
-      $("#e-txt").value = ""; if (q("#e-files")) $("#e-files").value = ""; setMsg("#e-msg","Aggiunto"); drawer.draft = false;
+      const ass = $("#e-ass").value, cur = getDoc(s.id) || s, nuovaAss = ass && ass !== cur.assegnataA ? ass : "";
+      await db.collection("segnalazioni/"+s.id+"/eventi").add({ tipo: $("#e-tipo").value, ente: $("#e-ente").value, testo: txt, allegati: up, by: uid, at: new Date().toISOString(), ...(nuovaAss ? { assegnataA: nuovaAss } : {}) });
+      await db.doc("segnalazioni/"+s.id).update({ ...touch("Riscontro"), ...(nuovaAss ? { assegnataA: nuovaAss, enti: [...new Set([...(cur.enti||[]), nuovaAss])] } : {}) });
+      $("#e-txt").value = ""; $("#e-ass").value = ""; if (q("#e-files")) $("#e-files").value = ""; setMsg("#e-msg","Aggiunto"); drawer.draft = false;
     } catch(e){ setMsg("#e-msg","Non è stato possibile salvare", true); }
     drawer.busy = false; $("#e-add").disabled = false;
   };
@@ -930,13 +966,13 @@ async function createTicket(){
     const files = $("#d-files") ? [...$("#d-files").files] : [];
     const up = files.length ? await uploadFiles(files, m => setMsg("#d-msg", m)) : [];
     const n = await nextNumber(), now = new Date().toISOString();
-    const doc = { n, ...f, dataTarget: f.dataTarget || null, dataApertura: f.dataApertura || todayStr(), stato:"Aperta", allegati: up, creatoDa: uid, creatoIl: now, aggiornatoIl: now };
+    const doc = { n, ...f, dataTarget: f.dataTarget || null, dataApertura: f.dataApertura || todayStr(), stato:"Aperta", allegati: up, creatoDa: uid, creatoIl: now, aggiornatoIl: now, aggDa: uid, aggTipo: "Nuova" };
     await db.doc("segnalazioni/s"+n).set(doc);
     await db.collection("segnalazioni/s"+n+"/eventi").add({ tipo:"Apertura", testo:"Segnalazione aperta", allegati:[], by: uid, at: now });
     drawer.dirty = false; closeDrawer(true); toast("Segnalazione n° "+n+" creata"); showTab("list");
   } catch(e) { $("#d-save").disabled = false; setMsg("#d-msg","Salvataggio non riuscito: " + (e && e.code === "invalid_argument" ? "non hai i permessi di scrittura" : "riprova"), true); }
 }
-const CAMPI = { titolo:"Titolo", marca:"Brand", modello:"Modello", nc:"Non conformità", segnalatore:"Ente segnalatore", priorita:"Priorità", dataApertura:"Data apertura", dataTarget:"Data prevista", matricole:"Matricole", datiProduzione:"Date/lotti di produzione", bollettino:"Bollettino tecnico", azione:"Azione correttiva", avanzamento:"Stato di avanzamento" };
+const CAMPI = { titolo:"Titolo", marca:"Brand", modello:"Modello", nc:"Non conformità", segnalatore:"Ente segnalatore", assegnataA:"Assegnata a", priorita:"Priorità", dataApertura:"Data apertura", dataTarget:"Data prevista", matricole:"Matricole", datiProduzione:"Date/lotti di produzione", bollettino:"Bollettino tecnico", azione:"Azione correttiva", avanzamento:"Stato di avanzamento" };
 const CAMPI_LUNGHI = ["nc","azione","avanzamento","matricole"];
 function diffDati(s, f){
   const out = [];
@@ -954,7 +990,7 @@ async function saveTicket(s){
   const ch = diffDati(s, f);
   try {
     const now = new Date().toISOString();
-    await db.doc("segnalazioni/"+s.id).update({ ...f, dataTarget: f.dataTarget || null, aggiornatoIl: now });
+    await db.doc("segnalazioni/"+s.id).update({ ...f, dataTarget: f.dataTarget || null, aggiornatoIl: now, aggDa: uid, aggTipo: "Modifica" });
     if (ch.length) await db.collection("segnalazioni/"+s.id+"/eventi").add({ tipo:"Aggiornamento dati", testo: ch.join("\n"), allegati:[], by: uid, at: now });
     drawer.dirty = false; toast("Modifiche salvate"); renderDrawer(); }
   catch(e) { $("#d-save").disabled = false; setMsg("#d-msg","Salvataggio non riuscito", true); }
@@ -963,7 +999,7 @@ async function changeStato(s, nuovo, tipo, testo, extra){
   if (drawer) drawer.draft = false;
   try {
     const now = new Date().toISOString();
-    await db.doc("segnalazioni/"+s.id).update({ stato: nuovo, aggiornatoIl: now, ...(extra||{}) });
+    await db.doc("segnalazioni/"+s.id).update({ stato: nuovo, aggiornatoIl: now, aggDa: uid, aggTipo: nuovo === "Chiusa" ? "Chiusa" : "Cambio stato", ...(extra||{}) });
     await db.collection("segnalazioni/"+s.id+"/eventi").add({ tipo, testo: testo || (tipo + " (stato: " + nuovo + ")"), statoA: nuovo, allegati:[], by: uid, at: now });
     toast("Stato: " + nuovo);
   } catch(e) { toast(/chiudere/i.test(e && e.message || "") ? "Non hai il permesso di chiudere le segnalazioni" : "Operazione non riuscita (permessi?)"); }
@@ -974,7 +1010,7 @@ function renderTimeline(){
   const ev = drawer.events || [];
   el.innerHTML = ev.length ? ev.map(e =>
     '<div class="ev'+(e.statoA?' stato':'')+'"><div class="m"><span class="tp">'+esc(e.tipo)+'</span><b>'+esc(who(e.by))+'</b>'+(e.ente?' · '+esc(e.ente):'')+' · '+esc(new Date(e.at).toLocaleString("it-IT",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"}))+'</div>' +
-    (e.testo?'<div class="tx">'+esc(e.testo)+'</div>':'') + ((e.allegati||[]).length ? '<div class="atts">'+e.allegati.map(a=>attHtml(a,false)).join("")+'</div>' : '') + '</div>'
+    (e.testo?'<div class="tx">'+esc(e.testo)+'</div>':'') + (e.assegnataA ? '<div class="tx"><b>➜ Assegnata a: '+esc(e.assegnataA)+'</b></div>' : '') + ((e.allegati||[]).length ? '<div class="atts">'+e.allegati.map(a=>attHtml(a,false)).join("")+'</div>' : '') + '</div>'
   ).join("") : '<div class="empty">Nessun riscontro registrato.</div>';
 }
 
@@ -1027,7 +1063,7 @@ async function generaReport(){
     agg: att.reduce((n, r) => n + r.evs.length, 0) } };
   renderReport();
 }
-const evTesto = e => (e.testo || "") + ((e.allegati||[]).length ? ((e.testo ? "\n" : "") + "📎 " + e.allegati.length + (e.allegati.length === 1 ? " allegato" : " allegati")) : "");
+const evTesto = e => (e.testo || "") + (e.assegnataA ? ((e.testo ? "\n" : "") + "➜ Assegnata a: " + e.assegnataA) : "") + ((e.allegati||[]).length ? ((e.testo ? "\n" : "") + "📎 " + e.allegati.length + (e.allegati.length === 1 ? " allegato" : " allegati")) : "");
 const ltime = iso => new Date(iso).toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"});
 const evWhen = e => fdate(ldate(e.at)).slice(0,5) + " " + ltime(e.at);
 function renderReport(){
